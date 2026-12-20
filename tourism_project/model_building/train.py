@@ -9,6 +9,8 @@ from sklearn.model_selection import GridSearchCV
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_auc_score
 import xgboost as xgb
 import mlflow
+import joblib
+import os
 
 RAW_PATH = "tourism_project/data/tourism.csv"
 
@@ -157,6 +159,7 @@ with mlflow.start_run():
 
 # Save next to app.py so the Streamlit app can load it directly, and log
 # it as an MLflow artifact for traceability
+os.makedirs("tourism_project/deployment", exist_ok=True)
 model_path = "tourism_project/deployment/best_tourism_prediction_model_v1.joblib"
 joblib.dump(best_model, model_path)
 mlflow.log_artifact(model_path, artifact_path="model")
