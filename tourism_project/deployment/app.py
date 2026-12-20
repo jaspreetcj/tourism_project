@@ -28,7 +28,7 @@ with tab1:
     designation = st.selectbox("Designation", ["Executive", "Manager", "Senior Manager", "AVP", "VP"])
     monthly_income = st.number_input("Monthly Income (INR)", min_value=0, max_value=1000000, value=25000, step=500)
     city_tier = st.selectbox("City Tier", [1, 2, 3], index=0, help="Tier of the city where the customer lives (1: Metro, 3: Semi-urban/Rural)")
-    
+
 with tab2:
     st.header("Sales Interaction & Travel Profile")
     typeof_contact = st.selectbox("Type of Contact", ["Self Inquiry", "Company Invited"])
@@ -40,7 +40,7 @@ with tab2:
     number_of_trips = st.number_input("Number of Annual Trips", min_value=0, max_value=20, value=2, step=1)
     number_of_person_visiting = st.number_input("Number of Adults Accompanying", min_value=1, max_value=10, value=2, step=1)
     number_of_children_visiting = st.number_input("Number of Children Accompanying (Age < 5)", min_value=0, max_value=10, value=0, step=1)
-    
+
     st.subheader("Ownership Flags")
     passport = st.checkbox("Holds a valid Passport", value=False)
     own_car = st.checkbox("Owns a Car", value=False)
@@ -82,17 +82,17 @@ if st.button("Predict Purchase Likelihood", type="primary"):
         # Generate prediction class and probabilities
         prediction = model.predict(input_data)[0]
         prediction_proba = model.predict_proba(input_data)[0][1]
-        
+
         st.subheader("Prediction Results")
-        
+
         # Standard progress bar displaying confidence metric
         st.progress(float(prediction_proba))
-        
+
         if prediction == 1:
             st.success(f"🎯 **Highly Likely to Purchase!** Confidence level is **{prediction_proba * 100:.2f}%**.")
             st.balloons()
         else:
             st.info(f"⚠️ **Unlikely to Purchase.** Confidence level is only **{prediction_proba * 100:.2f}%**.")
-            
+
     except Exception as e:
         st.error(f"An error occurred while generating prediction: {e}")
