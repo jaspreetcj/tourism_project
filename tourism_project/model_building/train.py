@@ -14,6 +14,7 @@ import os
 
 mlflow.set_tracking_uri("http://localhost:5000")
 mlflow.set_experiment("tourism-prediction")
+print("Tracking URI:", mlflow.get_tracking_uri())
 
 RAW_PATH = "tourism_project/data/tourism.csv"
 
