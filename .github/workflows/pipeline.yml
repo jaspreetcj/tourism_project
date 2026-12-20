@@ -75,6 +75,11 @@ jobs:
         run: |
           git config user.name "Jaspreet Singh Chaudhry"
           git config user.email "jaspreetcj@gmail.com"
-          git add tourism_project/deployment/best_tourism_prediction_model_v1.joblib
-          git commit -m "Add trained model [skip ci]" || echo "No changes to commit"
-          git push
+          git add -f tourism_project/deployment/best_tourism_prediction_model_v1.joblib
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Add trained model [skip ci]"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
