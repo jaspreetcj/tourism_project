@@ -1,0 +1,84 @@
+name: Tourism Prediction CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main            # Automatically triggers on push to the main branch
+  workflow_dispatch:     # lets you click "Run workflow" in the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  # ---------- JOB 1: Register Dataset ----------
+  register-dataset:
+    name: Register Dataset
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r tourism_project/requirements.txt
+      - name: Register dataset
+        run: python tourism_project/model_building/data_register.py
+      - name: Upload registered dataset
+        uses: actions/upload-artifact@v4
+        with:
+          name: registered-data
+          path: tourism_project/data/tourism.csv
+
+  # ---------- JOB 2: Data Preparation ----------
+  data-preparation:
+    name: Data Preparation
+    needs: register-dataset          # waits for Job 1 to finish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r tourism_project/requirements.txt
+      - name: Prepare data
+        run: python tourism_project/model_building/prep.py
+      - name: Upload train/test splits
+        uses: actions/upload-artifact@v4
+        with:
+          name: data-splits
+          path: |
+            X_train.csv
+            X_test.csv
+            y_train.csv
+            y_test.csv
+
+  # ---------- JOB 3: Model Training + MLflow Tracking ----------
+  model-training:
+    name: Model Training
+    needs: data-preparation          # waits for Job 2 to finish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r tourism_project/requirements.txt
+      - name: Download train/test splits
+        uses: actions/download-artifact@v4
+        with:
+          name: data-splits          # brings Xtrain/Xtest/ytrain/ytest from Job 2
+      - name: Start MLflow tracking server
+        run: |
+          nohup mlflow ui --host 0.0.0.0 --port 5000 &   # Run MLflow UI in the background
+          sleep 5                                        # give the server a moment to start
+      - name: Train model with MLflow tracking
+        run: python tourism_project/model_building/train.py
+      - name: Commit trained model
+        run: |
+          git config user.name "Jaspreet Singh Chaudhry"
+          git config user.email "jaspreetcj@gmail.com"
+          git add tourism_project/deployment/best_tourism_prediction_model_v1.joblib
+          git commit -m "Add trained model [skip ci]" || echo "No changes to commit"
+          git push
