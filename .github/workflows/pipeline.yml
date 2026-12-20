@@ -70,6 +70,8 @@ jobs:
           nohup mlflow ui --host 0.0.0.0 --port 5000 &   # Run MLflow UI in the background
           sleep 5                                        # give the server a moment to start
       - name: Train model with MLflow tracking
+        env:
+          MLFLOW_TRACKING_URI: ${{ secrets.MLFLOW_TRACKING_URI }}
         run: python tourism_project/model_building/train.py
       - name: Commit trained model
         run: |
