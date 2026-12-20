@@ -12,7 +12,7 @@ import mlflow
 import joblib
 import os
 
-mlflow.set_tracking_uri("http://localhost:5000")
+mlflow.set_tracking_uri(public_url)
 mlflow.set_experiment("tourism-prediction")
 print("Tracking URI:", mlflow.get_tracking_uri())
 
