@@ -12,6 +12,9 @@ import mlflow
 import joblib
 import os
 
+mlflow.set_tracking_uri("http://localhost:5000")
+mlflow.set_experiment("tourism-prediction")
+
 RAW_PATH = "tourism_project/data/tourism.csv"
 
 # Load the raw dataset
@@ -152,15 +155,16 @@ with mlflow.start_run():
 
     # Log parent metrics
     mlflow.log_metrics(metrics)
+    # Save next to app.py so the Streamlit app can load it directly, and log
+    # it as an MLflow artifact for traceability
+    os.makedirs("tourism_project/deployment", exist_ok=True)
+    model_path = "tourism_project/deployment/best_tourism_prediction_model_v1.joblib"
+    joblib.dump(best_model, model_path)
+    mlflow.log_artifact(model_path, artifact_path="model")
     
     print("=== Training Completed ===")
     for k, v in metrics.items():
         print(f"{k}: {v:.4f}")
 
-# Save next to app.py so the Streamlit app can load it directly, and log
-# it as an MLflow artifact for traceability
-os.makedirs("tourism_project/deployment", exist_ok=True)
-model_path = "tourism_project/deployment/best_tourism_prediction_model_v1.joblib"
-joblib.dump(best_model, model_path)
-mlflow.log_artifact(model_path, artifact_path="model")
+
 print(f"Model saved to {model_path}")
