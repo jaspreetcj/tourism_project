@@ -135,7 +135,7 @@ with mlflow.start_run():
     # Predictions
     y_pred_train = best_model.predict(X_train)
     y_pred_test = best_model.predict(X_test)
-    
+
     # Predict probabilities for AUC-ROC calculation
     y_prob_train = best_model.predict_proba(X_train)[:, 1]
     y_prob_test = best_model.predict_proba(X_test)[:, 1]
@@ -162,7 +162,7 @@ with mlflow.start_run():
     model_path = "tourism_project/deployment/best_tourism_prediction_model_v1.joblib"
     joblib.dump(best_model, model_path)
     mlflow.log_artifact(model_path, artifact_path="model")
-    
+
     print("=== Training Completed ===")
     for k, v in metrics.items():
         print(f"{k}: {v:.4f}")
