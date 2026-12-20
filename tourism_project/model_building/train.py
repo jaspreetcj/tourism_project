@@ -11,6 +11,28 @@ import xgboost as xgb
 import mlflow
 import joblib
 import os
+import subprocess
+from pyngrok import ngrok
+from google.colab import userdata
+
+try:
+    # Securely retrieve the ngrok authtoken from Colab secrets
+    NGROK_TOKEN = userdata.get("NGROK_TUNNEL_AUTHTOKEN")
+    ngrok.set_auth_token(NGROK_TOKEN)
+except Exception as e:
+    print("Warning: NGROK_TUNNEL_AUTHTOKEN secret not found in Colab Secrets.")
+    print("Please set NGROK_TUNNEL_AUTHTOKEN in the Secrets pane.")
+
+# Start MLflow UI on port 5000
+process = subprocess.Popen(["mlflow", "ui", "--port", "5000"])
+
+# Create public tunnel
+try:
+    public_url = ngrok.connect(5000).public_url
+    print("MLflow UI is available at:", public_url)
+except Exception as tunnel_error:
+    print("Failed to create ngrok tunnel. Error details:", tunnel_error)
+    print("Ensure your NGROK_TUNNEL_AUTHTOKEN is valid and active.")
 
 mlflow.set_tracking_uri(public_url)
 mlflow.set_experiment("tourism-prediction")
